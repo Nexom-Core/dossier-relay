@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dossier Privacy Policy</title>
+<meta name="description" content="How Dossier and its relay handle your information.">
+<style>
+  :root {
+    --bg: #ffffff; --text: #111111; --dim: #555555; --rule: #dddddd; --panel: #f5f5f5;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b0b0b; --text: #ececec; --dim: #9a9a9a; --rule: #2a2a2a; --panel: #151515; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 16px 80px; }
+  .mark { font: 600 12px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .12em; color: var(--dim); }
+  h1 { font-size: 32px; line-height: 1.2; margin: 12px 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 8px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  h3 { font-size: 16px; margin: 24px 0 4px; }
+  p, li { color: var(--text); }
+  .meta { color: var(--dim); margin: 0 0 24px; }
+  .summary { background: var(--panel); border: 1px solid var(--rule); padding: 16px 20px; margin: 24px 0; }
+  .summary ul { margin: 8px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; color: var(--dim); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+  code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; }
+  a { color: inherit; }
+  @media (max-width: 560px) {
+    h1 { font-size: 26px; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    td { border: 0; padding: 2px 0; }
+    td:first-child { font-weight: 600; padding-top: 12px; }
+    tr { border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark">DOSSIER</div>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Effective 29 November 2026</p>
+
+  <p>Dossier is a private contacts, vault, photos and messaging app. HQ, your own computer (a Mac, or a Windows or Linux
+  machine), is the only place your Dossier data is stored. Your phones (“agents”, iPhone or Android) pair with it
+  directly. This policy explains what Dossier and the Dossier relay handle, and what they never see.</p>
+
+  <div class="summary">
+    <strong>In short</strong>
+    <ul>
+      <li>No accounts, no advertising, no analytics and no tracking. The only third-party service in the apps is Google’s Firebase Cloud Messaging on Android, used only to deliver notifications.</li>
+      <li>Your notes, passwords, codes and messages are end-to-end encrypted. Neither the developer nor the relay can read them.</li>
+      <li>Your photos and videos are sealed on your phone and kept on your HQ, never in iCloud Photos or Google Photos.</li>
+      <li>Nothing Dossier-specific is stored in iCloud or Google’s cloud backups.</li>
+      <li>The relay passes encrypted data between your devices. It sees only network details such as IP addresses and timing.</li>
+    </ul>
+  </div>
+
+  <h2>Who is responsible</h2>
+  <p>This page covers the Dossier app and this relay, which is run by {{OPERATOR}}. You can reach us at {{CONTACT}}.</p>
+  <p>If you or your organisation run your own relay, the person or organisation running it is responsible for that relay.</p>
+
+  <h2>What stays on your devices</h2>
+  <p>Dossier keeps your data on your phones and on your own HQ computer. The developer has no server that stores your
+  data, and no copy of it.</p>
+  <table>
+    <thead><tr><th>Information</th><th>How Dossier uses it</th></tr></thead>
+    <tbody>
+      <tr><td>Contacts</td><td>With your permission, Dossier shows and edits the contacts already on your phone. Dossier doesn’t upload them. Agent names, stars and marks you add in Dossier, and contacts you keep only in Dossier, are sealed with your own agent key: HQ stores a backup it can’t read unless you choose to share them with it, and other agents never get them. On Android, Dossier can also name callers who are your agents; that check happens on the phone.</td></tr>
+      <tr><td>Notes, passwords and sign-in codes</td><td>Encrypted on your device before they’re sent to HQ. HQ stores them sealed and can read only the ones you choose to share with it.</td></tr>
+      <tr><td>Messages</td><td>Sealed separately for the sender and each recipient. HQ stores them but can’t read them. Your phone keeps recent messages, encrypted, so they’re there while HQ can’t be reached.</td></tr>
+      <tr><td>Location</td><td>Used only when you send an SOS. Your current location is sent, end-to-end encrypted, to your HQ and, if HQ can’t be reached, to the other agents paired with it. It isn’t used at any other time.</td></tr>
+      <tr><td>Camera and microphone</td><td>The camera scans QR codes, such as a pairing code or a sign-in code setup; those images aren’t saved or sent anywhere. When you take a photo or video in Dossier, it goes into your gallery like any other photo (below). The microphone records sound only while you take a video.</td></tr>
+      <tr><td>Face ID, Touch ID, fingerprint and screen lock</td><td>Handled entirely by your phone’s system (Apple or Android). Dossier is told only whether you were recognised.</td></tr>
+      <tr><td>Photos and videos (your gallery)</td><td>With your permission, Dossier reads the photos and videos you choose to add, or, if you turn on backup, those in your phone’s photo library. Each one is sealed on your phone with your own key before it’s sent to HQ, so HQ stores it but can’t open it. They keep the details your camera saved in them, such as the date and, if your camera recorded it, the place; these stay inside the sealed copy. Dossier works out a small fingerprint of each picture on your phone, to find duplicates, and keeps it sealed with your library. Dossier removes photos from your phone’s own library only when you ask it to (Free up space). Hidden photos open only after Face ID, your fingerprint or your screen lock.</td></tr>
+      <tr><td>Albums you share</td><td>An album shared with everyone can be opened by your HQ and by the agents paired with it. An album shared with one agent is sealed for that agent: HQ stores it but can’t open it, and only that agent can. Agents you share with can view and save the photos; stop sharing and they no longer get the album, though copies they saved stay with them.</td></tr>
+      <tr><td>Agent photos</td><td>Agent photos you choose are stored with your other Dossier data on your devices and HQ.</td></tr>
+      <tr><td>Agent cards</td><td>Details you choose to put on your agent card are shared, encrypted, with your HQ and the agents paired with it.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How your devices connect</h2>
+  <p>At home, your phone connects to HQ directly over your local network. Away from home, it connects through a VPN
+  such as Tailscale if you use one, or otherwise through a relay. Every connection is end-to-end encrypted between
+  your devices.</p>
+
+  <h3>What the relay handles</h3>
+  <p>The relay is a small server that passes encrypted data between your phones and HQ, like a postal sorting
+  office that can’t open the envelopes. It handles:</p>
+  <table>
+    <thead><tr><th>Information</th><th>Why, and for how long</th></tr></thead>
+    <tbody>
+      <tr><td>Encrypted connections</td><td>Passed through as they happen, then discarded. The relay can’t read them.</td></tr>
+      <tr><td>Your vault ID and mailbox IDs</td><td>Random-looking codes derived from your devices’ public keys, used to route data to the right HQ or phone. Held in memory while connected.</td></tr>
+      <tr><td>Encrypted messages waiting for delivery</td><td>When HQ is offline, sealed messages and SOS alerts can wait in a relay mailbox until the recipient collects them. They’re kept in memory only, never on disk, and deleted when collected or after 7 days at most.</td></tr>
+      <tr><td>Push notification tokens</td><td>A code from Apple (iPhone) or Google’s Firebase Cloud Messaging (Android) that lets the relay wake your phone with a notification. Held in memory only, and used only to send Dossier’s fixed alerts, such as “New message”.</td></tr>
+      <tr><td>GIF searches</td><td>When you search for a GIF in a conversation, the relay passes the words you type to GIPHY and brings back the results, so GIPHY sees the relay, not your device or IP address. The relay doesn’t keep or log searches.</td></tr>
+      <tr><td>IP addresses, times and data sizes</td><td>Unavoidable for any internet connection. The relay doesn’t keep a record of IP addresses. Its log notes only events such as “HQ online”, with the time and the first few characters of a vault ID, for fixing problems.</td></tr>
+    </tbody>
+  </table>
+  <p>The relay has no database. When it restarts, everything it held in memory is gone.</p>
+
+  <h3>Hosting</h3>
+  <p>The Dossier relay runs on Microsoft Azure. Like any hosting provider, Microsoft may process network information
+  such as IP addresses to run and protect its service, under its own privacy terms.</p>
+
+  <h3>Push notifications</h3>
+  <p>Notifications are delivered by Apple Push Notification service on iPhone and by Google’s Firebase Cloud
+  Messaging on Android. They contain only a fixed, generic text, such as “New message” or “Urgent: open Dossier
+  now” (on Android, only which of these it is). Message contents and names are never put in a notification.
+  Apple and Google handle delivery under their own privacy policies.</p>
+
+  <h3>GIFs</h3>
+  <p>GIF search is provided by GIPHY. Your search words reach GIPHY through the relay, without your IP address or
+  anything that identifies you, and GIPHY handles them under its own privacy policy. A GIF you choose is sent to
+  the other person end-to-end encrypted, like a photo: they don’t contact GIPHY to see it.</p>
+
+  <h2>What we don’t do</h2>
+  <ul>
+    <li>We don’t sell, rent or share your information.</li>
+    <li>We don’t track you across apps or websites, and we don’t use advertising identifiers.</li>
+    <li>We don’t use analytics, crash-reporting or advertising services.</li>
+    <li>We can’t give your notes, passwords, codes, messages, photos or videos to anyone, because we never have them in readable form.</li>
+  </ul>
+
+  <h2>Keeping and deleting your data</h2>
+  <p>Your data stays on your devices until you delete it. You’re in control:</p>
+  <ul>
+    <li><strong>Remove a device</strong> on HQ: its backup is kept on HQ for 30 days, so it can be restored with its
+    Recovery Code, then erased. You can erase it sooner.</li>
+    <li><strong>Erase This iPhone</strong> in Settings, or <strong>Unpair</strong> on Android, removes Dossier’s data from the phone.</li>
+    <li><strong>Erase HQ</strong> on the Mac removes the vault and everything Dossier stored there. On Windows or Linux,
+    uninstalling HQ and deleting its data folder does the same.</li>
+    <li>Deleting the app removes its data from that device.</li>
+    <li>Photos and videos you delete go to Dossier’s Trash, and are erased from HQ after 30 days, or straight away when you empty the Trash.</li>
+  </ul>
+  <p>Messages waiting on the relay are deleted when collected, or after 7 days at most.</p>
+
+  <h2>Your rights</h2>
+  <p>Because your Dossier data stays on your own devices, you can see, export, correct and delete it yourself at any
+  time. If you have a question or request about the relay, contact us at {{CONTACT}}. Depending on where you live,
+  you may also have the right to complain to your data protection authority.</p>
+
+  <h2>Children</h2>
+  <p>Dossier isn’t directed at children under 13, and we don’t knowingly collect information from anyone.</p>
+
+  <h2>Security</h2>
+  <p>Dossier uses Apple’s built-in encryption (CryptoKit) on iPhone and Mac, and the same standard algorithms from
+  widely used open-source libraries on Android, Windows and Linux. Keys stay in each device’s secure key store. Data is sealed on your device before it leaves, connections
+  are encrypted end to end, and the relay accepts only HTTPS and secure WebSocket connections. No system is perfectly
+  secure, so please keep your devices updated and your Recovery Code somewhere safe.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If this policy changes, we’ll update it on this page and change the effective date above. If a change affects how
+  your information is handled, we’ll also mention it in the app’s release notes.</p>
+
+  <h2>Contact</h2>
+  <p>{{OPERATOR}}<br>{{CONTACT}}</p>
+</main>
+</body>
+</html>

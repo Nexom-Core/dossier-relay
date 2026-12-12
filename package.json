@@ -1,0 +1,19 @@
+{
+  "name": "dossier-relay",
+  "version": "1.0.0",
+  "description": "The Dossier relay: a blind meeting point and mailbox between Dossier's apps and HQ Server. Passes end-to-end encrypted bytes; can't read them.",
+  "license": "AGPL-3.0-only",
+  "repository": "https://github.com/Nexom-Core/dossier-relay",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/fcm.test.mjs && node tests/security.test.mjs && node tests/gif.test.mjs && node tests/contacts.test.mjs && node tests/badge.test.mjs && node tests/mute.test.mjs && node tests/abuse.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
