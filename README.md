@@ -5,6 +5,8 @@ The relay [Dossier](https://nexomcore.com/dossier) uses to connect phones with H
 - **Licence:** [GNU AGPL v3](LICENSE). If you run a changed version for others, you publish your changes.
 - **Security:** see Dossier's [security documents](https://github.com/Nexom-Core/dossier-hq/tree/main/security) (what the relay sees, the protocol, test vectors) and [SECURITY.md](SECURITY.md) to report a problem.
 - **Tests:** `npm ci && npm test` (Node.js 20 or later).
+- **Contributing:** bug reports are welcome; code changes aren't accepted for now. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Names:** "Dossier" and "NexomCore" are NexomCore's names. The licence lets you run and change this code, not use those names or logos for your own service: call a relay you run something of your own, and don't suggest it's run or endorsed by NexomCore.
 
 ## Run your own
 
