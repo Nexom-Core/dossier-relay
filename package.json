@@ -8,7 +8,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/fcm.test.mjs && node tests/security.test.mjs && node tests/gif.test.mjs && node tests/contacts.test.mjs && node tests/badge.test.mjs && node tests/mute.test.mjs && node tests/abuse.test.mjs"
+    "test": "node tests/fcm.test.mjs && node tests/security.test.mjs && node tests/gif.test.mjs && node tests/contacts.test.mjs && node tests/close.test.mjs && node tests/badge.test.mjs && node tests/mute.test.mjs && node tests/abuse.test.mjs"
   },
   "engines": {
     "node": ">=20"
