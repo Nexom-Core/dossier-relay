@@ -18,6 +18,7 @@ At home, iPhones reach the Mac (HQ) directly over the local network. Away from h
 
 - **It can't read anything.** Every session is end-to-end encrypted between the iPhone and HQ. The relay pipes sealed bytes from one socket to the other.
 - **It holds very little.** It has no database. It keeps which HQs are online and the sessions being set up in memory, and sealed messages and files waiting in mailboxes (deleted once collected, messages after 30 days at most) in memory or, with `RELAY_DATA` set, in a folder that survives restarts.
+- **A mailbox can be closed by its owner** (from December 2026). When Dossier is erased on a phone, the phone closes its mailbox with a request signed by the mailbox's own key: waiting messages and files are deleted, and only the mailbox ID, the close time and the token hashes of the contacts allowed at that moment are kept for a year, so those contacts are told the mailbox was closed instead of their messages waiting forever. Anyone else gets the same answer as for a mailbox that doesn't exist. Collecting with the same key again (a restore) reopens it.
 - **It sees network details.** IP addresses, times and data sizes, like any internet server.
 
 **You don't need your own relay.** Every copy of Dossier already uses the built-in relay. Running your own is useful if you want:

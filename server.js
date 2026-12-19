@@ -390,7 +390,7 @@ function saveMeta(id, box) {
   try {
     fs.mkdirSync(boxDir(id), { recursive: true });
     writeAtomic(`${boxDir(id)}/meta.json`, JSON.stringify({
-      push: box.push, allow: box.allow ? [...box.allow] : null, tokens: box.tokens ? [...box.tokens] : null, muted: box.muted?.size ? [...box.muted] : undefined, collected: box.collected,
+      push: box.push, allow: box.allow ? [...box.allow] : null, tokens: box.tokens ? [...box.tokens] : null, muted: box.muted?.size ? [...box.muted] : undefined, collected: box.collected, collectTs: box.collectTs || undefined,
     }));
   } catch (e) { log('mailbox meta not saved', String(e)); }
 }
@@ -413,6 +413,7 @@ function loadMailboxes() {
     box.tokens = Array.isArray(meta.tokens) ? new Set(meta.tokens) : null;
     box.muted = Array.isArray(meta.muted) ? new Set(meta.muted) : null;
     box.collected = Number(meta.collected) || Date.now();
+    box.collectTs = Number(meta.collectTs) || 0;
     for (const name of fs.readdirSync(`${root}/${id}`).sort()) {
       const m = /^(\d+)-([A-Za-z0-9_-]{16})-([kt])([A-Za-z0-9_-]{43})$/.exec(name);
       if (!m) { if (name.endsWith('.part')) fs.rmSync(`${root}/${id}/${name}`, { force: true }); continue; }
@@ -425,6 +426,69 @@ function loadMailboxes() {
   log(`mailboxes loaded from disk: ${mailboxes.size}`);
 }
 const blobOf = (boxId, item) => item.blob ?? fs.readFileSync(itemPath(boxId, item), 'utf8');
+
+// ── Closed mailboxes (Dossier erased on a phone) ───────────────────────────────────────────────
+//
+// Its owner closes a mailbox (POST /mailbox/close, signed by the mailbox's key): what waits for it
+// goes (messages, files, push token, contacts' token hashes), and contacts writing to it are told
+// "closed" (403, `closed: true`) instead of their messages piling up unread. Only the mailbox's ID
+// stays, for as long as an idle mailbox with contacts would have; the relay knew it already. The
+// same key collecting again (a backup restored on a new phone) opens it again, if that collect
+// was signed after the close (one in flight, or replayed, never does).
+// The mark keeps the close's time and the contacts' token hashes it had (already here): only those
+// contacts are told "closed"; anyone else hears what an unknown mailbox answers.
+//   <DATA>/closed/<mailbox ID>   {"until": ms, "ts": the close's signed time (s), "tokens": [hash]}
+const CLOSED_KEEP_MS = MAILBOX_TOKENS_IDLE_MS;
+const CLOSED_MAX = Number(process.env.RELAY_CLOSED_MAX || 200_000);
+const closedBoxes = new Map(); // mailboxId -> { until (ms), ts (s), tokens: Set }
+const closedPath = id => `${DATA}/closed/${id}`;
+function markClosed(id, ts, tokens) {
+  // Full: the mark ending first goes (never one for this ID, which is only renewed).
+  if (!closedBoxes.has(id) && closedBoxes.size >= CLOSED_MAX) {
+    let first = null, firstUntil = Infinity;
+    for (const [other, mark] of closedBoxes) if (mark.until < firstUntil) { first = other; firstUntil = mark.until; }
+    if (first) unmarkClosed(first);
+  }
+  const mark = { until: Date.now() + CLOSED_KEEP_MS, ts, tokens: new Set(tokens) };
+  closedBoxes.set(id, mark);
+  if (!DATA) return;
+  try {
+    fs.mkdirSync(`${DATA}/closed`, { recursive: true });
+    writeAtomic(closedPath(id), JSON.stringify({ until: mark.until, ts, tokens: [...mark.tokens] }));
+  } catch (e) { log('closed mailbox not saved', String(e)); }
+}
+function unmarkClosed(id) {
+  if (!closedBoxes.delete(id)) return;
+  if (DATA) try { fs.rmSync(closedPath(id), { force: true }); } catch (e) { log('closed mark not removed', String(e)); }
+}
+function loadClosed() {
+  if (!DATA) return;
+  fs.mkdirSync(`${DATA}/closed`, { recursive: true });
+  for (const id of fs.readdirSync(`${DATA}/closed`)) {
+    let mark = null;
+    try { mark = JSON.parse(fs.readFileSync(`${DATA}/closed/${id}`, 'utf8')); } catch {}
+    if (MAILBOX_ID.test(id) && mark && Number(mark.until) > Date.now()) {
+      closedBoxes.set(id, { until: Number(mark.until), ts: Number(mark.ts) || 0, tokens: new Set(Array.isArray(mark.tokens) ? mark.tokens.map(String) : []) });
+    } else {
+      fs.rmSync(`${DATA}/closed/${id}`, { force: true });
+    }
+  }
+}
+// "closed" for a contact whose token it took when it closed; nothing for anyone else.
+const closedFor = (to, tokenHash) => !mailboxes.has(to) && closedBoxes.get(to)?.tokens.has(tokenHash) === true;
+// Everything kept for it goes, at once (on disk too: a collect may open it again right after).
+// The mark is kept first, and the request is always answered, whatever the disk does.
+function closeMailbox(id, ts) {
+  const box = mailboxes.get(id);
+  if (!box) return;
+  markClosed(id, ts, box.tokens || []);
+  mailboxes.delete(id);
+  try {
+    while (box.items.length) dropItem(box, 0, id);
+    for (const [fileId, file] of files) if (file.to === id) dropFile(fileId);
+    if (DATA) fs.rmSync(boxDir(id), { recursive: true, force: true });
+  } catch (e) { log('closed mailbox not all deleted', String(e)); }
+}
 // On a timer, not per request: expired messages, idle mailboxes, used nonces, old counters.
 function purgeMailboxes() {
   const now = Date.now();
@@ -439,6 +503,7 @@ function purgeMailboxes() {
       if (DATA) fs.rm(boxDir(id), { recursive: true, force: true }, () => {});
     }
   }
+  for (const [id, mark] of closedBoxes) if (mark.until < now) unmarkClosed(id);
   for (const [key, seen] of nonces) {
     for (const [nonce, expiry] of seen) if (expiry < now) { seen.delete(nonce); nonceCount -= 1; }
     if (!seen.size) nonces.delete(key);
@@ -564,6 +629,8 @@ function onMailbox(path, body, address, name) {
     if (token) {
       // Unknown here (never collected, or gone): not a refusal. The sender keeps it and tries
       // again; only a token the owner left out means it removed or blocked that contact.
+      // Closed by its owner (Dossier erased there): told so, so the sender stops waiting for it.
+      if (closedFor(to, from.slice(TOKEN_SENDER.length))) return [403, { error: 'mailbox closed', closed: true }];
       if (!box || !box.tokens) return [410, { error: 'no such mailbox' }];
       if (!box.tokens.has(from.slice(TOKEN_SENDER.length))) return [403, { error: 'not allowed' }];
     } else {
@@ -636,8 +703,17 @@ function onMailbox(path, body, address, name) {
     const id = owner(body, `collect|${body.ts}|${body.nonce}|${push}|${allowText}${tokensText}`);
     if (!id) return [403, { error: 'not allowed' }];
     if (!mailboxes.has(id) && !withinLimit(address, 'new-mailbox', NEW_MAILBOXES_PER_HOUR, 3_600_000)) return [429, { error: 'slow down' }];
+    // Closed: only a collect signed after the close opens it again (its owner is back, from a
+    // restored backup); one signed before (in flight, or replayed) never does.
+    const mark = closedBoxes.get(id);
+    if (mark && !mailboxes.has(id)) {
+      if (Number(body.ts) <= mark.ts) return [403, { error: 'mailbox closed', closed: true }];
+      unmarkClosed(id);
+    }
     const box = mailboxFor(id);
     box.collected = Date.now();
+    // When its owner last collected (signed time): a close signed before it is stale.
+    box.collectTs = Math.max(box.collectTs || 0, Number(body.ts) || 0);
     if (push !== '-') box.push = { token, sandbox: body.push.sandbox === true };
     if (allow) {
       box.allow = new Set(allow);
@@ -666,6 +742,21 @@ function onMailbox(path, body, address, name) {
       try { items.push({ id: item.id, blob: blobOf(id, item) }); } catch { /* gone from disk: skipped */ }
     }
     return [200, { items }];
+  }
+  // Its owner closes it (Dossier erased on that phone): signed by the mailbox's own key, so nobody
+  // else can. Fine again and again; a mailbox the relay doesn't have leaves nothing behind.
+  if (path === '/mailbox/close') {
+    const id = owner(body, `mailbox-close|${body.ts}|${body.nonce}|`);
+    if (!id) return [403, { error: 'not allowed' }];
+    // As making a mailbox, but only a close that leaves a mark counts (one of a mailbox the relay
+    // has): so one address can't fill the relay with closed marks, and a phone behind a shared
+    // address is never stopped from closing its own.
+    if (mailboxes.has(id) && !withinLimit(address, 'new-mailbox', NEW_MAILBOXES_PER_HOUR, 3_600_000)) return [429, { error: 'slow down' }];
+    // Signed before its owner last collected: stale (a replay, or one overtaken), refused.
+    if (Number(body.ts) < (mailboxes.get(id)?.collectTs || 0)) return [403, { error: 'not allowed' }];
+    closeMailbox(id, Number(body.ts));
+    log('mailbox closed', id.slice(0, 8));
+    return [200, { ok: true }];
   }
   // The contacts whose messages don't notify the owner: the SHA-256 of each one's deposit token,
   // all of them each time. (Apart from collecting, so an app never depends on it.)
@@ -864,7 +955,7 @@ function onFileUpload(req, res, url, address) {
   const length = Number(req.headers['content-length']);
   if (!MAILBOX_ID.test(to) || token.length !== 32 || !KEY_TEXT.test(fetchHash)) return answer(400, { error: 'bad upload' });
   const tokenHash = sha256(token);
-  if (!mailboxes.get(to)?.tokens?.has(tokenHash)) return answer(403, { error: 'not allowed' });
+  if (!mailboxes.get(to)?.tokens?.has(tokenHash)) return answer(403, closedFor(to, tokenHash) ? { error: 'mailbox closed', closed: true } : { error: 'not allowed' });
   if (!Number.isFinite(length) || length <= 0 || length > FILE_MAX) return answer(413, { error: 'too big' });
   if (fileBytes + length > FILES_TOTAL_MAX) return answer(507, { error: 'relay full' });
   if (filesWaitingFor(to) + length > FILES_PER_MAILBOX_MAX) return answer(507, { error: 'their files are full' });
@@ -899,6 +990,8 @@ function onFileUpload(req, res, url, address) {
     release();
     if (failed) return;
     if (size !== length) return fail(400, 'cut short');
+    // Removed (or closed) while it arrived: not kept.
+    if (!mailboxes.get(to)?.tokens?.has(tokenHash)) return fail(403, 'not allowed');
     try {
       fs.renameSync(temp, filePath(id));
       fs.writeFileSync(`${filePath(id)}.json`, JSON.stringify({ hash: fetchHash, at: Date.now(), to, from: tokenHash }));
@@ -1288,8 +1381,9 @@ process.on('unhandledRejection', error => log('unexpected rejection', error?.sta
 // 2.0: what was kept on disk before a restart.
 loadMailboxes();
 loadFiles();
+loadClosed();
 // Idle connections stay a while, so a phone's next request reuses one instead of meeting one just
-// closed (Node closes them after 5 seconds otherwise; the apps close theirs after 4).
+// closed (Node closes them after 5 seconds otherwise; the apps close theirs after 55).
 server.keepAliveTimeout = 65_000;
 server.headersTimeout = 66_000;
 server.listen(PORT, () => {
